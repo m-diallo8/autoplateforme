@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AutoPlateforme{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  {% load static %}
+  <style>
+    body { background-color: #f8f9fa; }
+    .navbar-brand { font-weight: 700; font-size: 1.4rem; }
+    .btn-primary { background-color: #0d6efd; }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- NAVBAR PRINCIPALE AVEC NAVIGATION COMPLÈTE                     -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <!-- Brand / Logo -->
+    <a class="navbar-brand" href="{% url 'home' %}">
+      <i class="bi bi-car-front-fill me-2"></i>AutoPlateforme
+    </a>
+    
+    <!-- Bouton toggle pour mobile -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <div class="collapse navbar-collapse" id="navMenu">
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <!-- MENU PRINCIPAL (GAUCHE)                                    -->
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <ul class="navbar-nav me-auto">
+        <!-- Accueil -->
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'home' %}">
+            <i class="bi bi-house me-1"></i>Accueil
+          </a>
+        </li>
+        
+        <!-- Catalogue -->
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'vehicle_list' %}">
+            <i class="bi bi-grid-3x3-gap-fill me-1"></i>Catalogue
+          </a>
+        </li>
+        
+        <!-- Commandes (utilisateur connecté) -->
+        {% if user.is_authenticated %}
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'my_orders' %}">
+            <i class="bi bi-bag me-1"></i>Commandes
+          </a>
+        </li>
+        
+        <!-- Réservations (utilisateur connecté) -->
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'my_rentals' %}">
+            <i class="bi bi-calendar-week me-1"></i>Réservations
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'dashboard' %}">
+            <i class="bi bi-speedometer2 me-1"></i>Mon espace
+          </a>
+        </li>
+        {% endif %}
+        
+        <!-- Menu Admin (uniquement pour les administrateurs) -->
+        {% if user.is_admin_user %}
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'admin_dashboard' %}">
+            <i class="bi bi-shield-check me-1 text-danger"></i>Dashboard Admin
+          </a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            <i class="bi bi-shield-check me-1"></i>Admin
+          </a>
+          <ul class="dropdown-menu">
+            <li>
+              <a class="dropdown-item" href="{% url 'order_list_admin' %}">
+                <i class="bi bi-bag me-2"></i>Toutes les commandes
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" href="{% url 'rental_list_admin' %}">
+                <i class="bi bi-calendar me-2"></i>Toutes les réservations
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <a class="dropdown-item" href="{% url 'admin:index' %}">
+                <i class="bi bi-gear me-2"></i>Django Admin
+              </a>
+            </li>
+          </ul>
+        </li>
+        {% endif %}
+      </ul>
+      
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <!-- MENU UTILISATEUR (DROITE)                                  -->
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <!-- Barre de recherche rapide dans la navbar -->
+      <form class="d-flex ms-3" method="get" action="{% url 'vehicle_search' %}">
+        <input class="form-control form-control-sm me-2" type="search"
+               name="q" placeholder="Rechercher un véhicule…" style="width:200px;">
+        <button class="btn btn-outline-light btn-sm" type="submit">
+          <i class="bi bi-search"></i>
+        </button>
+      </form>
+      <ul class="navbar-nav ms-auto">
+        {% if user.is_authenticated %}
+          <!-- Utilisateur connecté - Dropdown profil -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle me-1"></i>{{ user.first_name|default:user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <a class="dropdown-item" href="{% url 'profile' %}">
+                  <i class="bi bi-person me-2"></i>Mon profil
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{% url 'payment_history' %}">
+                  <i class="bi bi-clock-history me-2"></i>Historique paiements
+                </a>
+              </li>
+              {% if user.is_admin_user %}
+              <li>
+                <a class="dropdown-item" href="{% url 'admin:index' %}">
+                  <i class="bi bi-gear me-2"></i>Administration
+                </a>
+              </li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item text-danger" href="{% url 'logout' %}">
+                  <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
+                </a>
+              </li>
+            </ul>
+          </li>
+        {% else %}
+          <!-- Utilisateur non connecté -->
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'login' %}">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Connexion
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-primary ms-2" href="{% url 'register' %}">
+              <i class="bi bi-person-plus-fill me-1"></i>S'inscrire
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- MESSAGES DJANGO                                                -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="container mt-3">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      <i class="bi 
+        {% if message.tags == 'success' %}bi-check-circle-fill
+        {% elif message.tags == 'error' %}bi-x-circle-fill
+        {% elif message.tags == 'warning' %}bi-exclamation-triangle-fill
+        {% else %}bi-info-circle-fill{% endif %} me-2"></i>
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- CONTENU PRINCIPAL                                              -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<main class="container my-4">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- FOOTER                                                         -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<footer class="bg-dark text-white text-center py-3 mt-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-2 mb-md-0">
+        <i class="bi bi-car-front-fill me-1"></i>
+        <span class="fw-semibold">AutoPlateforme</span>
+        <small class="d-block text-white-50">Vente & Location de véhicules</small>
+      </div>
+      <div class="col-md-4 mb-2 mb-md-0">
+        <small class="text-white-50">
+          <i class="bi bi-telephone me-1"></i> +223 XX XX XX XX
+        </small>
+      </div>
+      <div class="col-md-4">
+        <small class="text-white-50">
+          <i class="bi bi-envelope me-1"></i> contact@autoplateforme.com
+        </small>
+      </div>
+    </div>
+    <hr class="bg-white-50 my-2">
+    <p class="mb-0 small">&copy; 2025 AutoPlateforme — Tous droits réservés</p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SCRIPTS JAVASCRIPT                                             -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SCRIPT POUR LA FERMETURE AUTOMATIQUE DES ALERTES               -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<script>
+  // Fermeture automatique des messages après 5 secondes
+  document.addEventListener('DOMContentLoaded', function() {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+      setTimeout(() => {
+        alert.classList.remove('show');
+        setTimeout(() => alert.remove(), 300);
+      }, 5000);
+    });
+  });
+</script>
+</body>
+</html>

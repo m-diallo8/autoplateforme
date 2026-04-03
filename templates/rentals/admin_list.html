@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Toutes les réservations — Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">
+    <i class="bi bi-calendar me-2 text-success"></i>Toutes les réservations
+  </h2>
+  <span class="badge bg-success fs-6">{{ rentals.count }} réservation(s)</span>
+</div>
+
+<!-- Filtre statut -->
+<form method="get" class="mb-4 d-flex gap-2 align-items-center">
+  <select name="status" class="form-select w-auto">
+    <option value="">Tous les statuts</option>
+    <option value="pending"   {% if status_filter == 'pending' %}selected{% endif %}>En attente</option>
+    <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmée</option>
+    <option value="active"    {% if status_filter == 'active' %}selected{% endif %}>En cours</option>
+    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Terminée</option>
+    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Annulée</option>
+  </select>
+  <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
+  <a href="{% url 'rental_list_admin' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-x"></i>
+  </a>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th><th>Client</th><th>Véhicule</th>
+          <th>Dates</th><th>Durée</th><th>Total</th><th>Statut</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rental in rentals %}
+        <tr>
+          <td><strong>#{{ rental.pk }}</strong></td>
+          <td>
+            <div>{{ rental.user.get_full_name }}</div>
+            <small class="text-muted">{{ rental.user.email }}</small>
+          </td>
+          <td>{{ rental.vehicle.brand }} {{ rental.vehicle.model }}</td>
+          <td class="small text-muted">
+            {{ rental.start_date|date:"d/m/Y" }}<br>{{ rental.end_date|date:"d/m/Y" }}
+          </td>
+          <td>{{ rental.get_duration_days }} j.</td>
+          <td class="fw-bold text-success">{{ rental.total_price }} XOF</td>
+          <td>
+            <span class="badge
+              {% if rental.status == 'completed' %}bg-success
+              {% elif rental.status == 'cancelled' %}bg-danger
+              {% elif rental.status == 'active' %}bg-primary
+              {% elif rental.status == 'confirmed' %}bg-info
+              {% else %}bg-warning text-dark{% endif %}">
+              {{ rental.get_status_display }}
+            </span>
+          </td>
+          <td>
+            <a href="{% url 'rental_update_status' rental.pk %}"
+               class="btn btn-sm btn-outline-success">
+              <i class="bi bi-pencil"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Aucune réservation.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

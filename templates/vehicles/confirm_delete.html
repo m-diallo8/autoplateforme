@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer — {{ vehicle }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 text-center">
+    <div class="card border-danger border-0 shadow-sm">
+      <div class="card-body p-5">
+        <i class="bi bi-exclamation-triangle text-danger" style="font-size:3rem;"></i>
+        <h3 class="fw-bold mt-3">Confirmer la suppression</h3>
+        <p class="text-muted">
+          Vous allez supprimer définitivement :<br>
+          <strong>{{ vehicle.brand }} {{ vehicle.model }} ({{ vehicle.year }})</strong>
+        </p>
+        <div class="d-flex gap-3 justify-content-center mt-4">
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-lg px-4">
+              <i class="bi bi-trash me-2"></i>Supprimer
+            </button>
+          </form>
+          <a href="{% url 'vehicle_detail' vehicle.pk %}" class="btn btn-outline-secondary btn-lg px-4">
+            Annuler
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

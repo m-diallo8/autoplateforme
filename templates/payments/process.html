@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Paiement — {{ method|title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-5">
+
+    <!-- En-tête méthode -->
+    <div class="text-center mb-4">
+      {% if method == 'wave' %}
+        <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+             style="width:72px;height:72px;background:#00b4d8;">
+          <i class="bi bi-phone-fill text-white" style="font-size:2rem;"></i>
+        </div>
+        <h3 class="fw-bold">Paiement Wave</h3>
+      {% elif method == 'orange_money' %}
+        <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+             style="width:72px;height:72px;background:#ff6b00;">
+          <i class="bi bi-phone-fill text-white" style="font-size:2rem;"></i>
+        </div>
+        <h3 class="fw-bold">Orange Money</h3>
+      {% elif method == 'card' %}
+        <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+             style="width:72px;height:72px;background:#6f42c1;">
+          <i class="bi bi-credit-card-fill text-white" style="font-size:2rem;"></i>
+        </div>
+        <h3 class="fw-bold">Carte bancaire</h3>
+      {% else %}
+        <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+             style="width:72px;height:72px;background:#198754;">
+          <i class="bi bi-cash-stack text-white" style="font-size:2rem;"></i>
+        </div>
+        <h3 class="fw-bold">Paiement en espèces</h3>
+      {% endif %}
+      <p class="text-muted">Montant : <strong class="text-primary">{{ amount }} XOF</strong></p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+
+        <!-- Formulaire ou confirmation espèces -->
+        {% if method == 'cash' %}
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Votre commande sera enregistrée et confirmée après réception du paiement en agence.
+          </div>
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-lg w-100">
+              <i class="bi bi-check-circle me-2"></i>Confirmer le paiement en espèces
+            </button>
+          </form>
+
+        {% elif form %}
+          <form method="post" id="paymentForm">
+            {% csrf_token %}
+
+            {% if method in 'wave orange_money' %}
+              <div class="mb-4">
+                <label class="form-label fw-semibold">{{ form.phone_number.label }}</label>
+                {{ form.phone_number }}
+                {% if form.phone_number.errors %}
+                  <div class="text-danger small mt-1">{{ form.phone_number.errors }}</div>
+                {% endif %}
+                <small class="text-muted">
+                  {% if method == 'wave' %}
+                    Un push Wave sera envoyé sur ce numéro.
+                  {% else %}
+                    Un code Orange Money sera envoyé sur ce numéro.
+                  {% endif %}
+                </small>
+              </div>
+
+            {% elif method == 'card' %}
+              <!-- Carte bancaire -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">{{ form.card_number.label }}</label>
+                {{ form.card_number }}
+                {% if form.card_number.errors %}
+                  <div class="text-danger small">{{ form.card_number.errors }}</div>
+                {% endif %}
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">{{ form.card_holder.label }}</label>
+                {{ form.card_holder }}
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-7">
+                  <label class="form-label fw-semibold">{{ form.expiry_date.label }}</label>
+                  {{ form.expiry_date }}
+                  {% if form.expiry_date.errors %}
+                    <div class="text-danger small">{{ form.expiry_date.errors }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-5">
+                  <label class="form-label fw-semibold">{{ form.cvv.label }}</label>
+                  {{ form.cvv }}
+                </div>
+              </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary btn-lg w-100" id="payBtn">
+              <i class="bi bi-lock me-2"></i>Payer {{ amount }} XOF
+            </button>
+          </form>
+        {% endif %}
+
+        <!-- Sécurité -->
+        <div class="text-center mt-3">
+          <small class="text-muted">
+            <i class="bi bi-shield-check me-1 text-success"></i>
+            Paiement sécurisé — Vos données sont protégées
+          </small>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="{% url 'payment_choose' payment_type pk %}" class="text-muted small">
+        <i class="bi bi-arrow-left me-1"></i>Choisir une autre méthode
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Formatage automatique du numéro de carte
+const cardInput = document.querySelector('[name="card_number"]');
+if (cardInput) {
+  cardInput.addEventListener('input', function () {
+    let v = this.value.replace(/\D/g, '').substring(0, 16);
+    this.value = v.replace(/(.{4})/g, '$1 ').trim();
+  });
+}
+
+// Formatage MM/AA
+const expiryInput = document.querySelector('[name="expiry_date"]');
+if (expiryInput) {
+  expiryInput.addEventListener('input', function () {
+    let v = this.value.replace(/\D/g, '').substring(0, 4);
+    if (v.length >= 2) v = v.substring(0, 2) + '/' + v.substring(2);
+    this.value = v;
+  });
+}
+
+// Spinner sur submit
+const form = document.getElementById('paymentForm');
+const btn  = document.getElementById('payBtn');
+if (form && btn) {
+  form.addEventListener('submit', () => {
+    btn.disabled   = true;
+    btn.innerHTML  = '<span class="spinner-border spinner-border-sm me-2"></span>Traitement en cours…';
+  });
+}
+</script>
+{% endblock %}

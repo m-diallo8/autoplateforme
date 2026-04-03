@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Accueil — AutoPlateforme{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="py-5 mb-5 rounded-4 text-white text-center"
+     style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); min-height: 340px; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+  <i class="bi bi-car-front-fill" style="font-size:3.5rem; color:#e94560;"></i>
+  <h1 class="display-4 fw-bold mt-3">AutoPlateforme</h1>
+  <p class="lead mb-4 text-white-50">La meilleure plateforme de vente et location de véhicules</p>
+  <div class="d-flex gap-3 justify-content-center flex-wrap">
+    <a href="{% url 'vehicle_list' %}" class="btn btn-danger btn-lg px-4">
+      <i class="bi bi-grid me-2"></i>Voir le catalogue
+    </a>
+    {% if not user.is_authenticated %}
+    <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg px-4">
+      <i class="bi bi-person-plus me-2"></i>Créer un compte
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Statistiques -->
+<div class="row g-4 mb-5 text-center">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100 py-3">
+      <div class="card-body">
+        <i class="bi bi-car-front text-primary" style="font-size:2rem;"></i>
+        <h3 class="fw-bold mt-2">{{ total_vehicles|default:"50+" }}</h3>
+        <p class="text-muted mb-0">Véhicules disponibles</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100 py-3">
+      <div class="card-body">
+        <i class="bi bi-bag-check text-success" style="font-size:2rem;"></i>
+        <h3 class="fw-bold mt-2">{{ total_orders|default:"120+" }}</h3>
+        <p class="text-muted mb-0">Ventes réalisées</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100 py-3">
+      <div class="card-body">
+        <i class="bi bi-calendar-check text-warning" style="font-size:2rem;"></i>
+        <h3 class="fw-bold mt-2">{{ total_rentals|default:"80+" }}</h3>
+        <p class="text-muted mb-0">Locations effectuées</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Services -->
+<h2 class="fw-bold mb-4 text-center">Nos services</h2>
+<div class="row g-4 mb-5">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-3">
+          <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3">
+            <i class="bi bi-cart-check text-primary" style="font-size:1.5rem;"></i>
+          </div>
+          <h4 class="mb-0 fw-bold">Achat de véhicules</h4>
+        </div>
+        <p class="text-muted">Parcourez notre catalogue de véhicules à vendre. Fiches détaillées, photos et prix transparents.</p>
+        <a href="{% url 'vehicle_list' %}?type=sale" class="btn btn-primary">
+          Voir les véhicules à vendre
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-3">
+          <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
+            <i class="bi bi-key text-success" style="font-size:1.5rem;"></i>
+          </div>
+          <h4 class="mb-0 fw-bold">Location de véhicules</h4>
+        </div>
+        <p class="text-muted">Réservez un véhicule pour vos déplacements. Prix calculé automatiquement selon vos dates.</p>
+        <a href="{% url 'vehicle_list' %}?type=rental" class="btn btn-success">
+          Voir les véhicules à louer
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Véhicules récents -->
+{% if recent_vehicles %}
+<h2 class="fw-bold mb-4">Derniers véhicules ajoutés</h2>
+<div class="row g-4">
+  {% for v in recent_vehicles %}
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      {% if v.main_image %}
+        <img src="{{ v.main_image.image.url }}" class="card-img-top" style="height:200px; object-fit:cover;" alt="{{ v }}">
+      {% else %}
+        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height:200px;">
+          <i class="bi bi-car-front text-white" style="font-size:3rem;"></i>
+        </div>
+      {% endif %}
+      <div class="card-body">
+        <h5 class="fw-bold">{{ v.brand }} {{ v.model }}</h5>
+        <p class="text-muted small mb-2">{{ v.year }} · {{ v.get_fuel_type_display }}</p>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="fw-bold text-primary fs-5">{{ v.price }} XOF</span>
+          <span class="badge {% if v.vehicle_type == 'sale' %}bg-primary{% elif v.vehicle_type == 'rental' %}bg-success{% else %}bg-warning{% endif %}">
+            {{ v.get_vehicle_type_display }}
+          </span>
+        </div>
+      </div>
+      <div class="card-footer bg-transparent border-0 pb-3">
+        <a href="{% url 'vehicle_detail' v.pk %}" class="btn btn-outline-primary w-100">Voir la fiche</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

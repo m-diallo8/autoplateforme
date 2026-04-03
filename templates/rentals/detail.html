@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Réservation #{{ rental.pk }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold mb-0">
+        <i class="bi bi-calendar-check me-2 text-success"></i>Réservation #{{ rental.pk }}
+      </h2>
+      <span class="badge fs-6
+        {% if rental.status == 'completed' %}bg-success
+        {% elif rental.status == 'cancelled' %}bg-danger
+        {% elif rental.status == 'active' %}bg-primary
+        {% elif rental.status == 'confirmed' %}bg-info
+        {% else %}bg-warning text-dark{% endif %}">
+        {{ rental.get_status_display }}
+      </span>
+    </div>
+
+    <!-- Véhicule -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body">
+        <h5 class="fw-bold mb-2">
+          <i class="bi bi-car-front me-2 text-success"></i>Véhicule
+        </h5>
+        <p class="mb-1"><strong>{{ rental.vehicle.brand }} {{ rental.vehicle.model }}</strong></p>
+        <p class="text-muted mb-0">{{ rental.vehicle.year }} · {{ rental.vehicle.get_fuel_type_display }}</p>
+      </div>
+    </div>
+
+    <!-- Dates -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body">
+        <h5 class="fw-bold mb-3">
+          <i class="bi bi-calendar3 me-2 text-success"></i>Dates de location
+        </h5>
+        <div class="row g-3 text-center">
+          <div class="col-5">
+            <div class="bg-success bg-opacity-10 rounded-3 p-3">
+              <small class="text-muted d-block">Début</small>
+              <strong class="fs-5">{{ rental.start_date|date:"d/m/Y" }}</strong>
+            </div>
+          </div>
+          <div class="col-2 d-flex align-items-center justify-content-center">
+            <i class="bi bi-arrow-right text-muted fs-4"></i>
+          </div>
+          <div class="col-5">
+            <div class="bg-danger bg-opacity-10 rounded-3 p-3">
+              <small class="text-muted d-block">Fin</small>
+              <strong class="fs-5">{{ rental.end_date|date:"d/m/Y" }}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mt-3">
+          <span class="badge bg-secondary fs-6">
+            {{ rental.get_duration_days }} jour(s)
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prix -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="fw-bold mb-1">Détail du prix</h6>
+            <small class="text-muted">
+              {{ rental.vehicle.price }} XOF/jour × {{ rental.get_duration_days }} jour(s)
+            </small>
+          </div>
+          <div class="text-end">
+            <span class="fw-bold fs-4 text-success">{{ rental.total_price }} XOF</span>
+            <br>
+            <span class="badge
+              {% if rental.payment_status == 'paid' %}bg-success
+              {% elif rental.payment_status == 'refunded' %}bg-warning text-dark
+              {% else %}bg-secondary{% endif %}">
+              {{ rental.get_payment_status_display }}
+            </span>
+          </div>
+        </div>
+        {% if rental.payment_status != 'paid' %}
+        <div class="mt-3">
+          <a href="{% url 'payment_choose' 'rental' rental.pk %}" class="btn btn-success btn-lg w-100">
+            <i class="bi bi-credit-card me-2"></i>Payer maintenant — {{ rental.total_price }} XOF
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{% url 'my_rentals' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Mes réservations
+      </a>
+      {% if rental.status == 'pending' %}
+      <a href="{% url 'rental_cancel' rental.pk %}" class="btn btn-outline-danger">
+        <i class="bi bi-x-circle me-1"></i>Annuler
+      </a>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

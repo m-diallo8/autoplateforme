@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Annuler la réservation #{{ rental.pk }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 text-center">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-5">
+        <i class="bi bi-calendar-x text-warning" style="font-size:3rem;"></i>
+        <h3 class="fw-bold mt-3">Annuler la réservation ?</h3>
+        <p class="text-muted">
+          <strong>{{ rental.vehicle.brand }} {{ rental.vehicle.model }}</strong><br>
+          {{ rental.start_date|date:"d/m/Y" }} → {{ rental.end_date|date:"d/m/Y" }}<br>
+          <span class="text-success fw-bold">{{ rental.total_price }} XOF</span>
+        </p>
+        <div class="d-flex gap-3 justify-content-center mt-4">
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-warning btn-lg px-4">
+              <i class="bi bi-x-circle me-2"></i>Confirmer l'annulation
+            </button>
+          </form>
+          <a href="{% url 'rental_detail' rental.pk %}" class="btn btn-outline-secondary btn-lg px-4">
+            Garder la réservation
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

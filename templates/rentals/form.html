@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+{% block title %}Réserver — {{ vehicle }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- EN-TÊTE DE LA PAGE                                             -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2 class="fw-bold mb-4">
+      <i class="bi bi-calendar-plus me-2 text-success"></i>Réserver ce véhicule
+    </h2>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- CARTE D'INFORMATIONS DU VÉHICULE                               -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="fw-bold mb-0">{{ vehicle.brand }} {{ vehicle.model }}</h5>
+            <small class="text-muted">{{ vehicle.year }} · {{ vehicle.get_fuel_type_display }}</small>
+          </div>
+          <div class="text-end">
+            <span class="fw-bold text-success fs-5">{{ price_per_day }} XOF</span>
+            <small class="text-muted d-block">par jour</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- FORMULAIRE DE RÉSERVATION                                      -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" id="rentalForm">
+          {% csrf_token %}
+          
+          <!-- Sélection des dates -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-calendar-check me-1 text-primary"></i>Date de début
+              </label>
+              {{ form.start_date }}
+              {% if form.start_date.errors %}
+                <div class="text-danger small mt-1">{{ form.start_date.errors }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-calendar-x me-1 text-primary"></i>Date de fin
+              </label>
+              {{ form.end_date }}
+              {% if form.end_date.errors %}
+                <div class="text-danger small mt-1">{{ form.end_date.errors }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- ═══════════════════════════════════════════════════════════ -->
+          <!-- AVERTISSEMENT CONFLIT DE DATES (NOUVEAU)                    -->
+          <!-- ═══════════════════════════════════════════════════════════ -->
+          <div class="alert alert-danger mb-3" id="conflictWarn" style="display:none;">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Conflit de dates !</strong> Ces dates chevauchent une réservation existante. 
+            Veuillez choisir d'autres dates.
+          </div>
+
+          <!-- ═══════════════════════════════════════════════════════════ -->
+          <!-- APERÇU DU PRIX (CALCUL EN TEMPS RÉEL)                      -->
+          <!-- ═══════════════════════════════════════════════════════════ -->
+          <div class="alert alert-success mb-3" id="pricePreview" style="display:none;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <i class="bi bi-calculator me-2"></i>
+                <span>Durée : <strong id="daysCount">0</strong> jour(s)</span>
+              </div>
+              <div>
+                <span>Total estimé : </span>
+                <strong id="totalPrice" class="fs-5">0</strong>
+                <span class="text-muted">XOF</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes optionnelles -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">
+              <i class="bi bi-chat-text me-1 text-primary"></i>Notes (optionnel)
+            </label>
+            {{ form.notes }}
+            <small class="text-muted d-block mt-1">
+              <i class="bi bi-info-circle me-1"></i>Informations supplémentaires pour le loueur
+            </small>
+          </div>
+
+          <!-- Erreurs générales du formulaire -->
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger mb-3">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            {{ form.non_field_errors }}
+          </div>
+          {% endif %}
+
+          <!-- ═══════════════════════════════════════════════════════════ -->
+          <!-- BOUTONS D'ACTION                                            -->
+          <!-- ═══════════════════════════════════════════════════════════ -->
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success btn-lg flex-grow-1" id="submitBtn">
+              <i class="bi bi-check-circle me-2"></i>Confirmer la réservation
+            </button>
+            <a href="{% url 'vehicle_detail' vehicle.pk %}" class="btn btn-outline-secondary btn-lg">
+              <i class="bi bi-x-circle me-1"></i>Annuler
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- INFORMATION COMPLÉMENTAIRE                                     -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="alert alert-info mt-4 small">
+      <i class="bi bi-info-circle-fill me-2"></i>
+      <strong>Informations importantes :</strong>
+      <ul class="mb-0 mt-1 ps-3">
+        <li>La réservation est confirmée sous réserve de disponibilité</li>
+        <li>Un dépôt de garantie pourra être demandé lors de la prise en charge</li>
+        <li>Les annulations sont possibles jusqu'à 24h avant le début de la location</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/**
+ * AutoPlateforme - Script de réservation
+ * Fonctionnalités:
+ * - Calcul dynamique du prix total
+ * - Vérification des conflits de dates avec les réservations existantes
+ * - Désactivation du bouton si dates invalides
+ */
+
+// ═══════════════════════════════════════════════════════════════════════
+// CONFIGURATION
+// ═══════════════════════════════════════════════════════════════════════
+const pricePerDay = {{ price_per_day }};
+const bookedDates = {{ booked_dates|safe }};
+
+// Références DOM
+const startDateInput = document.querySelector('[name="start_date"]');
+const endDateInput = document.querySelector('[name="end_date"]');
+const pricePreview = document.getElementById('pricePreview');
+const conflictWarn = document.getElementById('conflictWarn');
+const daysCountSpan = document.getElementById('daysCount');
+const totalPriceSpan = document.getElementById('totalPrice');
+const submitBtn = document.getElementById('submitBtn');
+
+// ═══════════════════════════════════════════════════════════════════════
+// FONCTIONS UTILITAIRES
+// ═══════════════════════════════════════════════════════════════════════
+
+/**
+ * Vérifie si une date spécifique est réservée
+ * @param {string} dateStr - Date au format YYYY-MM-DD
+ * @returns {boolean} - True si la date est réservée
+ */
+function isDateBooked(dateStr) {
+    return bookedDates.some(range => dateStr >= range.start && dateStr < range.end);
+}
+
+/**
+ * Calcule le nombre de jours entre deux dates
+ * @param {Date} start - Date de début
+ * @param {Date} end - Date de fin
+ * @returns {number} - Nombre de jours
+ */
+function calculateDays(start, end) {
+    return Math.max(0, Math.round((end - start) / 86400000));
+}
+
+/**
+ * Vérifie si la période sélectionnée entre en conflit avec une réservation existante
+ * @param {Date} start - Date de début
+ * @param {Date} end - Date de fin
+ * @returns {boolean} - True si conflit détecté
+ */
+function hasDateConflict(start, end) {
+    if (!start || !end) return false;
+    
+    let current = new Date(start);
+    const endDate = new Date(end);
+    
+    while (current < endDate) {
+        const dateStr = current.toISOString().split('T')[0];
+        if (isDateBooked(dateStr)) {
+            return true;
+        }
+        current.setDate(current.getDate() + 1);
+    }
+    return false;
+}
+
+/**
+ * Met à jour l'affichage du prix total
+ */
+function updatePrice() {
+    const start = startDateInput.value;
+    const end = endDateInput.value;
+    
+    if (!start || !end) {
+        pricePreview.style.display = 'none';
+        return;
+    }
+    
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    
+    if (endDate <= startDate) {
+        pricePreview.style.display = 'none';
+        return;
+    }
+    
+    const days = calculateDays(startDate, endDate);
+    const total = days * pricePerDay;
+    
+    daysCountSpan.textContent = days;
+    totalPriceSpan.textContent = total.toLocaleString('fr-FR');
+    pricePreview.style.display = 'block';
+}
+
+/**
+ * Vérifie les conflits de dates et met à jour l'interface
+ */
+function checkConflicts() {
+    const start = startDateInput.value;
+    const end = endDateInput.value;
+    
+    if (!start || !end) {
+        conflictWarn.style.display = 'none';
+        if (submitBtn) submitBtn.disabled = false;
+        return;
+    }
+    
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    
+    // Vérifier que la date de fin est après la date de début
+    if (endDate <= startDate) {
+        conflictWarn.style.display = 'block';
+        conflictWarn.innerHTML = '<i class="bi bi-exclamation-triangle me-2"></i>' +
+            '<strong>Dates invalides !</strong> La date de fin doit être postérieure à la date de début.';
+        if (submitBtn) submitBtn.disabled = true;
+        return;
+    }
+    
+    // Vérifier les conflits avec les réservations existantes
+    const hasConflict = hasDateConflict(startDate, endDate);
+    
+    if (hasConflict) {
+        conflictWarn.style.display = 'block';
+        conflictWarn.innerHTML = '<i class="bi bi-exclamation-triangle me-2"></i>' +
+            '<strong>Conflit de dates !</strong> Ces dates chevauchent une réservation existante. ' +
+            'Veuillez choisir d\'autres dates.';
+        if (submitBtn) submitBtn.disabled = true;
+    } else {
+        conflictWarn.style.display = 'none';
+        if (submitBtn) submitBtn.disabled = false;
+    }
+}
+
+/**
+ * Empêche la sélection des dates déjà réservées dans le calendrier
+ * @param {string} date - Date à vérifier au format YYYY-MM-DD
+ * @returns {boolean} - True si la date est disponible
+ */
+function isDateAvailable(date) {
+    return !isDateBooked(date);
+}
+
+/**
+ * Met à jour les attributs min/max des inputs date
+ */
+function updateDateInputs() {
+    const today = new Date().toISOString().split('T')[0];
+    startDateInput.min = today;
+    
+    if (startDateInput.value) {
+        endDateInput.min = startDateInput.value;
+    } else {
+        endDateInput.min = today;
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ÉCOUTEURS D'ÉVÉNEMENTS
+// ═══════════════════════════════════════════════════════════════════════
+
+// Mise à jour lors du changement de dates
+startDateInput.addEventListener('change', () => {
+    updateDateInputs();
+    updatePrice();
+    checkConflicts();
+});
+
+endDateInput.addEventListener('change', () => {
+    updatePrice();
+    checkConflicts();
+});
+
+// Initialisation au chargement
+document.addEventListener('DOMContentLoaded', () => {
+    updateDateInputs();
+    updatePrice();
+    checkConflicts();
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// PROTECTION CONTRE LA SOUMISSION AVEC CONFLIT
+// ═══════════════════════════════════════════════════════════════════════
+if (submitBtn) {
+    submitBtn.addEventListener('click', (e) => {
+        if (conflictWarn.style.display === 'block') {
+            e.preventDefault();
+            conflictWarn.style.display = 'block';
+            conflictWarn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return false;
+        }
+    });
+}
+</script>
+{% endblock %}

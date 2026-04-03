@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Toutes les commandes — Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">
+    <i class="bi bi-bag me-2 text-primary"></i>Toutes les commandes
+  </h2>
+  <span class="badge bg-primary fs-6">{{ orders.count }} commande(s)</span>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th><th>Client</th><th>Véhicule</th>
+          <th>Total</th><th>Paiement</th><th>Statut</th><th>Date</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><strong>#{{ order.pk }}</strong></td>
+          <td>
+            <div>{{ order.user.get_full_name }}</div>
+            <small class="text-muted">{{ order.user.email }}</small>
+          </td>
+          <td>{{ order.vehicle.brand }} {{ order.vehicle.model }}</td>
+          <td class="fw-bold text-primary">{{ order.total_price }} XOF</td>
+          <td>
+            <span class="badge
+              {% if order.payment_status == 'paid' %}bg-success
+              {% elif order.payment_status == 'refunded' %}bg-warning text-dark
+              {% else %}bg-secondary{% endif %}">
+              {{ order.get_payment_status_display }}
+            </span>
+          </td>
+          <td>
+            <span class="badge
+              {% if order.status == 'completed' %}bg-success
+              {% elif order.status == 'cancelled' %}bg-danger
+              {% elif order.status == 'confirmed' %}bg-primary
+              {% else %}bg-warning text-dark{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+          </td>
+          <td class="text-muted small">{{ order.created_at|date:"d/m/Y" }}</td>
+          <td>
+            <a href="{% url 'order_update_status' order.pk %}"
+               class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-pencil"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Aucune commande.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

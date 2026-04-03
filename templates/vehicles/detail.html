@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% block title %}{{ vehicle }} — AutoPlateforme{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'vehicle_list' %}">Catalogue</a></li>
+    <li class="breadcrumb-item active">{{ vehicle.brand }} {{ vehicle.model }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+
+  <!-- Colonne gauche : images -->
+  <div class="col-lg-7">
+    {% with images|first as main_img %}
+    {% if main_img %}
+      <img src="{{ main_img.image.url }}" class="img-fluid rounded-3 w-100 mb-3"
+           style="max-height:420px; object-fit:cover;" id="main-photo">
+    {% else %}
+      <div class="bg-light rounded-3 d-flex align-items-center justify-content-center mb-3"
+           style="height:400px;">
+        <i class="bi bi-car-front text-secondary" style="font-size:5rem;"></i>
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Miniatures -->
+    {% if images.count > 1 %}
+    <div class="d-flex gap-2 flex-wrap">
+      {% for img in images %}
+      <img src="{{ img.image.url }}"
+           class="rounded-2 border thumb-img"
+           style="width:80px; height:60px; object-fit:cover; cursor:pointer;"
+           onclick="document.getElementById('main-photo').src='{{ img.image.url }}'">
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Colonne droite : infos + actions -->
+  <div class="col-lg-5">
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <span class="badge fs-6
+        {% if vehicle.vehicle_type == 'sale' %}bg-primary
+        {% elif vehicle.vehicle_type == 'rental' %}bg-success
+        {% else %}bg-warning text-dark{% endif %}">
+        {{ vehicle.get_vehicle_type_display }}
+      </span>
+      {% if vehicle.is_available %}
+        <span class="badge bg-success-subtle text-success border border-success">Disponible</span>
+      {% else %}
+        <span class="badge bg-danger-subtle text-danger border border-danger">Indisponible</span>
+      {% endif %}
+    </div>
+
+    <h2 class="fw-bold">{{ vehicle.brand }} {{ vehicle.model }}</h2>
+    <p class="text-muted">{{ vehicle.year }} · {{ vehicle.get_transmission_display }} · {{ vehicle.get_fuel_type_display }}</p>
+
+    <div class="display-6 fw-bold text-primary mb-1">
+      {{ vehicle.price }} <span class="fs-5 fw-normal text-muted">XOF</span>
+      {% if vehicle.vehicle_type == 'rental' or vehicle.vehicle_type == 'both' %}
+        <small class="text-muted fs-6 fw-normal">/ jour</small>
+      {% endif %}
+    </div>
+
+    <hr>
+
+    <!-- Caractéristiques -->
+    <div class="row g-3 mb-4">
+      <div class="col-6">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-speedometer2 text-primary fs-5"></i>
+          <div>
+            <small class="text-muted d-block">Kilométrage</small>
+            <strong>{{ vehicle.mileage|floatformat:0 }} km</strong>
+          </div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-fuel-pump text-primary fs-5"></i>
+          <div>
+            <small class="text-muted d-block">Carburant</small>
+            <strong>{{ vehicle.get_fuel_type_display }}</strong>
+          </div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-gear text-primary fs-5"></i>
+          <div>
+            <small class="text-muted d-block">Transmission</small>
+            <strong>{{ vehicle.get_transmission_display }}</strong>
+          </div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-calendar3 text-primary fs-5"></i>
+          <div>
+            <small class="text-muted d-block">Année</small>
+            <strong>{{ vehicle.year }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    {% if vehicle.is_available %}
+      {% if user.is_authenticated %}
+        {% if vehicle.vehicle_type == 'sale' or vehicle.vehicle_type == 'both' %}
+        <a href="{% url 'order_create' vehicle.pk %}" class="btn btn-primary btn-lg w-100 mb-2">
+          <i class="bi bi-cart-plus me-2"></i>Acheter ce véhicule
+        </a>
+        {% endif %}
+        {% if vehicle.vehicle_type == 'rental' or vehicle.vehicle_type == 'both' %}
+        <a href="{% url 'rental_create' vehicle.pk %}" class="btn btn-success btn-lg w-100 mb-2">
+          <i class="bi bi-calendar-plus me-2"></i>Réserver ce véhicule
+        </a>
+        {% endif %}
+      {% else %}
+        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary btn-lg w-100 mb-2">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Connectez-vous pour continuer
+        </a>
+      {% endif %}
+    {% else %}
+      <button class="btn btn-secondary btn-lg w-100 mb-2" disabled>
+        <i class="bi bi-x-circle me-2"></i>Non disponible
+      </button>
+    {% endif %}
+
+    {% if user.is_admin_user %}
+    <div class="d-flex gap-2 mt-2">
+      <a href="{% url 'vehicle_update' vehicle.pk %}" class="btn btn-outline-warning flex-grow-1">
+        <i class="bi bi-pencil me-1"></i>Modifier
+      </a>
+      <a href="{% url 'vehicle_delete' vehicle.pk %}" class="btn btn-outline-danger flex-grow-1">
+        <i class="bi bi-trash me-1"></i>Supprimer
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<!-- Description -->
+{% if vehicle.description %}
+<div class="card border-0 shadow-sm mt-4">
+  <div class="card-body">
+    <h5 class="fw-bold mb-3"><i class="bi bi-file-text me-2 text-primary"></i>Description</h5>
+    <p class="mb-0">{{ vehicle.description }}</p>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

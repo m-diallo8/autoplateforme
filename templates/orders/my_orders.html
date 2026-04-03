@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Mes commandes{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">
+  <i class="bi bi-bag me-2 text-primary"></i>Mes commandes
+</h2>
+
+{% if orders %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle bg-white rounded shadow-sm overflow-hidden">
+    <thead class="table-dark">
+      <tr>
+        <th>#</th>
+        <th>Véhicule</th>
+        <th>Prix</th>
+        <th>Paiement</th>
+        <th>Statut</th>
+        <th>Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td><strong>#{{ order.pk }}</strong></td>
+        <td>{{ order.vehicle.brand }} {{ order.vehicle.model }}</td>
+        <td class="fw-bold text-primary">{{ order.total_price }} XOF</td>
+        <td>
+          <span class="badge {% if order.payment_status == 'paid' %}bg-success{% elif order.payment_status == 'refunded' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+            {{ order.get_payment_status_display }}
+          </span>
+        </td>
+        <td>
+          <span class="badge {% if order.status == 'completed' %}bg-success{% elif order.status == 'cancelled' %}bg-danger{% elif order.status == 'confirmed' %}bg-primary{% else %}bg-warning text-dark{% endif %}">
+            {{ order.get_status_display }}
+          </span>
+        </td>
+        <td class="text-muted small">{{ order.created_at|date:"d/m/Y" }}</td>
+        <td>
+          <a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-eye"></i>
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="bi bi-bag-x text-muted" style="font-size:3rem;"></i>
+  <p class="text-muted mt-3">Vous n'avez pas encore de commandes.</p>
+  <a href="{% url 'vehicle_list' %}?type=sale" class="btn btn-primary">Voir les véhicules à vendre</a>
+</div>
+{% endif %}
+{% endblock %}

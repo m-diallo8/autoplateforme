@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Modifier statut — Commande #{{ order.pk }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="fw-bold mb-4">
+      <i class="bi bi-pencil me-2 text-primary"></i>Modifier commande #{{ order.pk }}
+    </h2>
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body">
+        <p class="mb-1"><strong>Client :</strong> {{ order.user.get_full_name }}</p>
+        <p class="mb-1"><strong>Véhicule :</strong> {{ order.vehicle }}</p>
+        <p class="mb-0"><strong>Total :</strong> {{ order.total_price }} XOF</p>
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Statut commande</label>
+            {{ form.status }}
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Statut paiement</label>
+            {{ form.payment_status }}
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">
+              <i class="bi bi-check-circle me-1"></i>Enregistrer
+            </button>
+            <a href="{% url 'order_list_admin' %}" class="btn btn-outline-secondary">
+              Annuler
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

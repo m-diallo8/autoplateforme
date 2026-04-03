@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Admin — AutoPlateforme{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">
+    <i class="bi bi-shield-check me-2 text-danger"></i>Dashboard Administrateur
+  </h2>
+  <span class="badge bg-danger fs-6">Admin</span>
+</div>
+
+<!-- KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center py-3 border-start border-primary border-4">
+      <div class="card-body">
+        <i class="bi bi-car-front text-primary" style="font-size:1.8rem;"></i>
+        <h3 class="fw-bold mt-2 mb-0">{{ kpis.vehicles_total }}</h3>
+        <small class="text-muted">Véhicules total</small>
+        <div class="mt-1">
+          <span class="badge bg-success-subtle text-success small">
+            {{ kpis.vehicles_available }} disponibles
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center py-3 border-start border-success border-4">
+      <div class="card-body">
+        <i class="bi bi-bag text-success" style="font-size:1.8rem;"></i>
+        <h3 class="fw-bold mt-2 mb-0">{{ kpis.orders_total }}</h3>
+        <small class="text-muted">Commandes total</small>
+        <div class="mt-1">
+          <span class="badge bg-warning-subtle text-warning small">
+            {{ kpis.orders_pending }} en attente
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center py-3 border-start border-warning border-4">
+      <div class="card-body">
+        <i class="bi bi-calendar-check text-warning" style="font-size:1.8rem;"></i>
+        <h3 class="fw-bold mt-2 mb-0">{{ kpis.rentals_total }}</h3>
+        <small class="text-muted">Réservations total</small>
+        <div class="mt-1">
+          <span class="badge bg-primary-subtle text-primary small">
+            {{ kpis.rentals_active }} actives
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm text-center py-3 border-start border-info border-4">
+      <div class="card-body">
+        <i class="bi bi-currency-dollar text-info" style="font-size:1.8rem;"></i>
+        <h3 class="fw-bold mt-2 mb-0">{{ kpis.revenue_total|floatformat:0 }}</h3>
+        <small class="text-muted">XOF revenus total</small>
+        <div class="mt-1">
+          <span class="badge bg-info-subtle text-info small">
+            {{ kpis.revenue_30d|floatformat:0 }} XOF (30j)
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Revenus par méthode + stats utilisateurs -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent border-0 pt-3">
+        <h6 class="fw-bold mb-0">
+          <i class="bi bi-pie-chart me-2 text-primary"></i>Revenus par méthode
+        </h6>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for r in revenue_by_method %}
+          <li class="list-group-item px-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center gap-2">
+                {% if r.method == 'wave' %}
+                  <span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#00b4d8;"></span>
+                  Wave
+                {% elif r.method == 'orange_money' %}
+                  <span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#ff6b00;"></span>
+                  Orange Money
+                {% elif r.method == 'card' %}
+                  <span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#6f42c1;"></span>
+                  Carte bancaire
+                {% else %}
+                  <span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#198754;"></span>
+                  Espèces
+                {% endif %}
+              </div>
+              <div class="text-end">
+                <strong>{{ r.total|floatformat:0 }} XOF</strong>
+                <small class="text-muted ms-2">({{ r.count }} tx)</small>
+              </div>
+            </div>
+          </li>
+          {% empty %}
+          <li class="list-group-item text-center text-muted py-4">Aucun paiement enregistré.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent border-0 pt-3">
+        <h6 class="fw-bold mb-0">
+          <i class="bi bi-people me-2 text-success"></i>Aperçu global
+        </h6>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="p-3 bg-light rounded-3 text-center">
+              <i class="bi bi-people text-success fs-4"></i>
+              <h4 class="fw-bold mt-1 mb-0">{{ kpis.users_total }}</h4>
+              <small class="text-muted">Clients inscrits</small>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 bg-light rounded-3 text-center">
+              <i class="bi bi-graph-up text-primary fs-4"></i>
+              <h4 class="fw-bold mt-1 mb-0">{{ kpis.revenue_30d|floatformat:0 }}</h4>
+              <small class="text-muted">XOF (30 derniers jours)</small>
+            </div>
+          </div>
+        </div>
+        <!-- Liens rapides admin -->
+        <div class="mt-3">
+          <h6 class="fw-semibold text-muted mb-2">Actions rapides</h6>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'vehicle_create' %}" class="btn btn-sm btn-outline-success">
+              <i class="bi bi-plus-circle me-1"></i>Ajouter véhicule
+            </a>
+            <a href="{% url 'order_list_admin' %}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-bag me-1"></i>Commandes
+            </a>
+            <a href="{% url 'rental_list_admin' %}" class="btn btn-sm btn-outline-warning">
+              <i class="bi bi-calendar me-1"></i>Réservations
+            </a>
+            <a href="{% url 'admin:index' %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-gear me-1"></i>Django Admin
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Activité récente -->
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-3">
+        <h6 class="fw-bold mb-0">
+          <i class="bi bi-bag me-2 text-primary"></i>Dernières commandes
+        </h6>
+        <a href="{% url 'order_list_admin' %}" class="btn btn-sm btn-outline-primary">Tout voir</a>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for order in recent_orders %}
+          <li class="list-group-item px-4 py-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <span class="fw-semibold">#{{ order.pk }}</span>
+                <span class="text-muted ms-1">{{ order.vehicle.brand }} {{ order.vehicle.model }}</span>
+                <br>
+                <small class="text-muted">{{ order.user.get_full_name }}</small>
+              </div>
+              <div class="text-end">
+                <span class="badge
+                  {% if order.status == 'completed' %}bg-success
+                  {% elif order.status == 'cancelled' %}bg-danger
+                  {% elif order.status == 'confirmed' %}bg-primary
+                  {% else %}bg-warning text-dark{% endif %}">
+                  {{ order.get_status_display }}
+                </span>
+                <br>
+                <small class="text-primary fw-bold">{{ order.total_price }} XOF</small>
+              </div>
+            </div>
+          </li>
+          {% empty %}
+          <li class="list-group-item text-center text-muted py-3">Aucune commande.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-3">
+        <h6 class="fw-bold mb-0">
+          <i class="bi bi-credit-card me-2 text-info"></i>Derniers paiements
+        </h6>
+        <a href="{% url 'payment_history' %}" class="btn btn-sm btn-outline-secondary">Tout voir</a>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for p in recent_payments %}
+          <li class="list-group-item px-4 py-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <code class="small">{{ p.transaction_id|default:"—" }}</code>
+                <br>
+                <small class="text-muted">{{ p.user.get_full_name }} · {{ p.get_method_display }}</small>
+              </div>
+              <div class="text-end">
+                <span class="badge
+                  {% if p.status == 'success' %}bg-success
+                  {% elif p.status == 'failed' %}bg-danger
+                  {% else %}bg-secondary{% endif %}">
+                  {{ p.get_status_display }}
+                </span>
+                <br>
+                <small class="fw-bold">{{ p.amount }} XOF</small>
+              </div>
+            </div>
+          </li>
+          {% empty %}
+          <li class="list-group-item text-center text-muted py-3">Aucun paiement.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

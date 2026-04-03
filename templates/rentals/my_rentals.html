@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Mes réservations{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">
+  <i class="bi bi-calendar-week me-2 text-success"></i>Mes réservations
+</h2>
+
+{% if rentals %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle bg-white rounded shadow-sm">
+    <thead class="table-dark">
+      <tr>
+        <th>#</th>
+        <th>Véhicule</th>
+        <th>Dates</th>
+        <th>Durée</th>
+        <th>Total</th>
+        <th>Statut</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rental in rentals %}
+      <tr>
+        <td><strong>#{{ rental.pk }}</strong></td>
+        <td>{{ rental.vehicle.brand }} {{ rental.vehicle.model }}</td>
+        <td class="small">
+          {{ rental.start_date|date:"d/m/Y" }} → {{ rental.end_date|date:"d/m/Y" }}
+        </td>
+        <td>{{ rental.get_duration_days }} j.</td>
+        <td class="fw-bold text-success">{{ rental.total_price }} XOF</td>
+        <td>
+          <span class="badge
+            {% if rental.status == 'completed' %}bg-success
+            {% elif rental.status == 'cancelled' %}bg-danger
+            {% elif rental.status == 'active' %}bg-primary
+            {% elif rental.status == 'confirmed' %}bg-info
+            {% else %}bg-warning text-dark{% endif %}">
+            {{ rental.get_status_display }}
+          </span>
+        </td>
+        <td>
+          <a href="{% url 'rental_detail' rental.pk %}" class="btn btn-sm btn-outline-success me-1">
+            <i class="bi bi-eye"></i>
+          </a>
+          {% if rental.status == 'pending' %}
+          <a href="{% url 'rental_cancel' rental.pk %}" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-x"></i>
+          </a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="bi bi-calendar-x text-muted" style="font-size:3rem;"></i>
+  <p class="text-muted mt-3">Vous n'avez pas encore de réservations.</p>
+  <a href="{% url 'vehicle_list' %}?type=rental" class="btn btn-success">Voir les véhicules à louer</a>
+</div>
+{% endif %}
+{% endblock %}

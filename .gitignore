@@ -1,0 +1,10 @@
+# Fichier .gitignore
+.env
+*.pyc
+__pycache__/
+db.sqlite3
+logs/
+media/
+staticfiles/
+venv/
+.vscode/

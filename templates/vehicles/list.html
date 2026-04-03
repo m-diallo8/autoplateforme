@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Catalogue — AutoPlateforme{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">
+    <i class="bi bi-grid me-2 text-primary"></i>Catalogue de véhicules
+  </h2>
+  {% if user.is_admin_user %}
+  <a href="{% url 'vehicle_create' %}" class="btn btn-success">
+    <i class="bi bi-plus-circle me-1"></i>Ajouter un véhicule
+  </a>
+  {% endif %}
+</div>
+
+<!-- Filtres -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Recherche</label>
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Marque, modèle...">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Type</label>
+        <select name="type" class="form-select">
+          <option value="">Tous</option>
+          <option value="sale"   {% if type_filter == 'sale' %}selected{% endif %}>Vente</option>
+          <option value="rental" {% if type_filter == 'rental' %}selected{% endif %}>Location</option>
+          <option value="both"   {% if type_filter == 'both' %}selected{% endif %}>Les deux</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Carburant</label>
+        <select name="fuel" class="form-select">
+          <option value="">Tous</option>
+          <option value="gasoline" {% if fuel_filter == 'gasoline' %}selected{% endif %}>Essence</option>
+          <option value="diesel"   {% if fuel_filter == 'diesel' %}selected{% endif %}>Diesel</option>
+          <option value="electric" {% if fuel_filter == 'electric' %}selected{% endif %}>Électrique</option>
+          <option value="hybrid"   {% if fuel_filter == 'hybrid' %}selected{% endif %}>Hybride</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Prix max</label>
+        <input type="number" name="price_max" value="{{ price_max }}" class="form-control" placeholder="Ex: 500000">
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">
+          <i class="bi bi-search me-1"></i>Filtrer
+        </button>
+        <a href="{% url 'vehicle_list' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-x"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Résultats -->
+<p class="text-muted mb-3">{{ vehicles.count }} véhicule(s) trouvé(s)</p>
+
+{% if vehicles %}
+<div class="row g-4">
+  {% for vehicle in vehicles %}
+  <div class="col-md-4 col-lg-3">
+    <div class="card border-0 shadow-sm h-100 vehicle-card">
+
+      <!-- Image -->
+      {% with vehicle.images.all|first as img %}
+      {% if img %}
+        <img src="{{ img.image.url }}" class="card-img-top"
+             style="height:190px; object-fit:cover;" alt="{{ vehicle }}">
+      {% else %}
+        <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
+             style="height:190px;">
+          <i class="bi bi-car-front text-secondary" style="font-size:3rem;"></i>
+        </div>
+      {% endif %}
+      {% endwith %}
+
+      <!-- Badge type -->
+      <span class="badge position-absolute top-0 end-0 m-2
+        {% if vehicle.vehicle_type == 'sale' %}bg-primary
+        {% elif vehicle.vehicle_type == 'rental' %}bg-success
+        {% else %}bg-warning text-dark{% endif %}">
+        {{ vehicle.get_vehicle_type_display }}
+      </span>
+
+      <div class="card-body pb-2">
+        <h6 class="fw-bold mb-1">{{ vehicle.brand }} {{ vehicle.model }}</h6>
+        <div class="text-muted small mb-2">
+          <i class="bi bi-calendar3 me-1"></i>{{ vehicle.year }}
+          <span class="mx-1">·</span>
+          <i class="bi bi-fuel-pump me-1"></i>{{ vehicle.get_fuel_type_display }}
+          <span class="mx-1">·</span>
+          <i class="bi bi-speedometer2 me-1"></i>{{ vehicle.mileage|floatformat:0 }} km
+        </div>
+        <p class="fw-bold text-primary mb-0 fs-5">
+          {{ vehicle.price }} XOF
+          {% if vehicle.vehicle_type == 'rental' or vehicle.vehicle_type == 'both' %}
+          <small class="text-muted fw-normal fs-6">/ jour</small>
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="card-footer bg-transparent border-top-0 pb-3 px-3">
+        <div class="d-flex gap-2">
+          <a href="{% url 'vehicle_detail' vehicle.pk %}"
+             class="btn btn-outline-primary btn-sm flex-grow-1">
+            <i class="bi bi-eye me-1"></i>Voir
+          </a>
+          {% if user.is_admin_user %}
+          <a href="{% url 'vehicle_update' vehicle.pk %}"
+             class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-pencil"></i>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="text-center py-5">
+  <i class="bi bi-search text-muted" style="font-size:3rem;"></i>
+  <p class="text-muted mt-3 fs-5">Aucun véhicule trouvé.</p>
+  <a href="{% url 'vehicle_list' %}" class="btn btn-outline-primary">Réinitialiser les filtres</a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<style>
+.vehicle-card { transition: transform .2s, box-shadow .2s; position: relative; }
+.vehicle-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,.12) !important; }
+</style>
+{% endblock %}

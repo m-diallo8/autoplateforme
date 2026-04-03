@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Inscription{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h3 class="card-title mb-4 text-center">
+          <i class="bi bi-person-plus me-2"></i>Créer un compte
+        </h3>
+        <form method="post">
+          {% csrf_token %}
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Prénom</label>
+              {{ form.first_name }}
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Nom</label>
+              {{ form.last_name }}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            {{ form.email }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Téléphone</label>
+            {{ form.phone }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Mot de passe</label>
+            {{ form.password1 }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Confirmer</label>
+            {{ form.password2 }}
+          </div>
+          {% if form.errors %}
+            <div class="alert alert-danger">
+              {% for field in form %}
+                {% for error in field.errors %}
+                  <small>{{ error }}</small><br>
+                {% endfor %}
+              {% endfor %}
+            </div>
+          {% endif %}
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-check-circle me-1"></i>S'inscrire
+          </button>
+        </form>
+        <p class="text-center mt-3 mb-0">
+          Déjà un compte ? <a href="{% url 'login' %}">Se connecter</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
